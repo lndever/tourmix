@@ -53,6 +53,19 @@ a:hover{text-decoration:underline}
 }
 .top-links button{background:#fff;border-color:var(--line);color:var(--muted)}
 .top-links a:hover,.top-links button:hover{filter:brightness(.97);text-decoration:none}
+.top-tools{display:flex;gap:.35rem;align-items:center;margin-left:.25rem}
+.top-tools button{
+  width:38px;height:38px;border-radius:50%;padding:0;display:inline-flex;
+  align-items:center;justify-content:center;font-size:1rem;line-height:1;
+  background:#fff;border:1px solid var(--line);color:var(--text);cursor:pointer;
+}
+.top-tools button:hover{border-color:var(--primary);background:#f0f9ff}
+.top-tools .lang-btn{width:auto;min-width:38px;padding:0 .55rem;border-radius:50px;font-size:.72rem;font-weight:800}
+.top-tools .lang-btn.active{background:var(--accent);border-color:var(--accent);color:#0f172a}
+.brand img{height:42px;width:auto;max-width:140px;object-fit:contain;display:block}
+/* botões flutuantes do theme.js / i18n.js no assistente */
+body.assistente-page #theme-toggle{left:16px!important;bottom:20px!important;z-index:9997!important}
+body.assistente-page #lang-switcher{left:16px!important;bottom:76px!important;z-index:9998!important}
 
 /* LAYOUT */
 .layout{
@@ -252,8 +265,12 @@ a:hover{text-decoration:underline}
 [data-theme="dark"] body{background:var(--bg);color:var(--text)}
 [data-theme="dark"] .topbar{background:#0f172a;border-color:#1e293b}
 [data-theme="dark"] .brand-text strong{color:#f8fafc}
+[data-theme="dark"] .brand-text span{color:#94a3b8}
 [data-theme="dark"] .top-links a{background:#1e293b;border-color:#334155;color:#67e8f9}
 [data-theme="dark"] .top-links button{background:#1e293b;border-color:#334155;color:#94a3b8}
+[data-theme="dark"] .top-tools button{background:#1e293b;border-color:#334155;color:#f1f5f9}
+[data-theme="dark"] .top-tools button:hover{background:#334155;border-color:#67e8f9}
+[data-theme="dark"] .top-tools .lang-btn.active{background:#eab308;border-color:#eab308;color:#0f172a}
 [data-theme="dark"] .sidebar{background:#0b1220;border-color:#1e293b}
 [data-theme="dark"] .side-block{background:#1e293b;border-color:#334155}
 [data-theme="dark"] .side-block h2{color:#94a3b8}
@@ -279,12 +296,22 @@ a:hover{text-decoration:underline}
 }
 </style>
 </head>
-<body>
+<body class="assistente-page">
+<script>
+(function(){
+  try{
+    if(localStorage.getItem('tourmix_theme')==='dark'){
+      document.documentElement.setAttribute('data-theme','dark');
+    }
+  }catch(e){}
+})();
+</script>
 <header class="topbar">
-  <a href="/" class="brand">
-    <img src="/assets/img/LOGO-05.png" alt="TOURMIX" onerror="this.style.display='none'">
+  <a href="/" class="brand" title="TOURMIX">
+    <img src="/assets/img/LOGO-05.png" alt="TOURMIX"
+      onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='/logo-tourmix.png';}else if(this.dataset.fb==1){this.dataset.fb=2;this.src='/assets/img/logo-tourmix.png';}else{this.style.display='none';}">
     <div class="brand-text">
-      <strong>Assistente TOURMIX</strong>
+      <strong class="notranslate" translate="no">Assistente TOURMIX</strong>
       <span>Consultoria de viagens</span>
     </div>
   </a>
@@ -293,6 +320,12 @@ a:hover{text-decoration:underline}
     <a href="/excursoes">Excursões</a>
     <a href="/">Site</a>
     <button type="button" id="btnLimpar">Limpar chat</button>
+    <div class="top-tools" aria-label="Tema e idioma">
+      <button type="button" id="btnThemeTop" title="Alternar tema" aria-label="Tema">🌙</button>
+      <button type="button" class="lang-btn" data-lang-set="pt" title="Português">PT</button>
+      <button type="button" class="lang-btn" data-lang-set="en" title="English">EN</button>
+      <button type="button" class="lang-btn" data-lang-set="es" title="Español">ES</button>
+    </div>
   </div>
 </header>
 
@@ -750,5 +783,58 @@ else addMsg('Opa! Bora achar sua próxima viagem? ✈️<br><br>Se fizer o <a hr
 
 <script src="/assets/js/theme.js"></script>
 <script src="/assets/js/i18n.js"></script>
+<script>
+(function(){
+  function syncThemeIcon(){
+    var dark = document.documentElement.getAttribute('data-theme')==='dark';
+    var top = document.getElementById('btnThemeTop');
+    if(top) top.textContent = dark ? '☀️' : '🌙';
+    var floatBtn = document.getElementById('theme-toggle');
+    if(floatBtn) floatBtn.innerHTML = dark ? '☀️' : '🌙';
+  }
+  function setTheme(theme){
+    if(theme==='dark'){
+      document.documentElement.setAttribute('data-theme','dark');
+      try{localStorage.setItem('tourmix_theme','dark');}catch(e){}
+    }else{
+      document.documentElement.removeAttribute('data-theme');
+      try{localStorage.setItem('tourmix_theme','light');}catch(e){}
+    }
+    syncThemeIcon();
+  }
+  var btnTop = document.getElementById('btnThemeTop');
+  if(btnTop){
+    btnTop.addEventListener('click',function(){
+      var dark = document.documentElement.getAttribute('data-theme')==='dark';
+      setTheme(dark?'light':'dark');
+      var floatBtn = document.getElementById('theme-toggle');
+      if(floatBtn) floatBtn.click();
+    });
+  }
+  syncThemeIcon();
+
+  function markLangActive(){
+    var cur='pt';
+    try{cur=localStorage.getItem('tourmix_lang')||'pt';}catch(e){}
+    document.querySelectorAll('[data-lang-set]').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-lang-set')===cur);
+    });
+  }
+  document.querySelectorAll('[data-lang-set]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var code=b.getAttribute('data-lang-set');
+      try{localStorage.setItem('tourmix_lang',code);}catch(e){}
+      markLangActive();
+      // dispara o mesmo fluxo do i18n.js se o menu existir
+      var menuBtn=document.querySelector('#lang-menu button[data-lang="'+code+'"]');
+      if(menuBtn){ menuBtn.click(); return; }
+      // fallback: recarrega com preferência salva (i18n.js aplica no boot)
+      window.location.reload();
+    });
+  });
+  markLangActive();
+  setTimeout(syncThemeIcon,500);
+})();
+</script>
 </body>
 </html>
