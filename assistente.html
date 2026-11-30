@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Perfil Viajante</title>
-<link rel="icon" type="image/png" href="LOGO-05.png">
+<title>Assistente TOURMIX</title>
+<link rel="icon" type="image/png" href="/assets/img/LOGO-05.png">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -435,19 +435,38 @@ function addScoreFromChat(tags){var scores=getScores();var map={natureza:'nature
 function addInteresses(tags){var list=loadJSON(INTERESSES_KEY,[]);(tags||[]).forEach(function(t){if(list.indexOf(t)===-1)list.push(t);});if(list.length>16)list=list.slice(-16);localStorage.setItem(INTERESSES_KEY,JSON.stringify(list));}
 function renderSidebar(){
 var key=getPerfilKey(),scores=getScores(),interesses=loadJSON(INTERESSES_KEY,[]),hist=loadJSON(HISTORICO_KEY,[]),has=key&&PERFIS[key];
+window.renderSidebar=renderSidebar;
 var emoji=has?PERFIS[key].emoji:'✨',titulo=has?PERFIS[key].titulo:'Vamos te conhecer?',desc=has?PERFIS[key].desc:'Faz o quiz ou dá uma olhada nos destinos — eu vou montando seu estilo de viajante.',badge=has?(PERFIS[key].badge||'SEU PERFIL'):'AINDA EM ABERTO';
 ['','M'].forEach(function(suf){var e=document.getElementById('perfilEmoji'+suf),t=document.getElementById('perfilTitulo'+suf),d=document.getElementById('perfilDesc'+suf),b=document.getElementById('perfilBadge'+suf);if(e)e.textContent=emoji;if(t)t.textContent=titulo;if(d)d.textContent=desc;if(b)b.textContent=badge;});
 var total=0;Object.keys(scores).forEach(function(k){total+=scores[k];});
 var fonte=document.getElementById('perfilFonte');if(fonte)fonte.textContent=has?(total?'Quiz + o que você andou vendo no site':'Veio do seu quiz de perfil'):'Sem perfil ainda — o quiz resolve em 2 min';
 var link=document.getElementById('perfilLink');if(link)link.textContent=has?'Refazer o quiz →':'Descobrir meu perfil →';
 var barras=document.getElementById('barras');barras.innerHTML='';
-var labels={natureza:'Natureza',praia:'Praia',romantico:'Romântico',relax:'Relax',cultural:'Cultural'};var max=1;
+var labels=(window.__tmxAfinidadeLabels)||{natureza:'Natureza',praia:'Praia',romantico:'Romântico',relax:'Relax',cultural:'Cultural'};var max=1;
+var ui=window.__tmxUiStrings||{};
 Object.keys(labels).forEach(function(k){if((scores[k]||0)>max)max=scores[k];});
 Object.keys(labels).forEach(function(k){var v=scores[k]||0,pct=Math.round((v/max)*100);var row=document.createElement('div');row.className='bar-row';row.innerHTML='<span>'+labels[k]+'</span><div class="bar"><i style="width:'+pct+'%"></i></div><span>'+v+'</span>';barras.appendChild(row);});
-var box=document.getElementById('interesses');box.innerHTML='';if(!interesses.length)box.innerHTML='<span class="chip">nada ainda</span>';else interesses.slice().reverse().forEach(function(i){var s=document.createElement('span');s.className='chip';s.textContent=i;box.appendChild(s);});
+var box=document.getElementById('interesses');box.innerHTML='';if(!interesses.length)box.innerHTML='<span class="chip">'+(ui.nadaAinda||'nada ainda')+'</span>';else interesses.slice().reverse().forEach(function(i){var s=document.createElement('span');s.className='chip';s.textContent=i;box.appendChild(s);});
 var hbox=document.getElementById('historico');hbox.innerHTML='';var seen=[];
 hist.slice().reverse().forEach(function(h){var nome=NOME_PATH[h.path];if(!nome||seen.indexOf(nome)!==-1)return;seen.push(nome);if(seen.length>6)return;var d=document.createElement('div');d.className='hist-item';d.textContent='• '+nome;hbox.appendChild(d);});
-if(!seen.length)hbox.innerHTML='<div class="hist-item">Ainda não abriu nenhum destino</div>';
+if(!seen.length)hbox.innerHTML='<div class="hist-item">'+(ui.semDestino||'Ainda não abriu nenhum destino')+'</div>';
+if(has){
+  var link=document.getElementById('perfilLink');
+  if(link) link.textContent=ui.linkRequiz||'Refazer o quiz →';
+}else{
+  ['','M'].forEach(function(suf){
+    var b=document.getElementById('perfilBadge'+suf);
+    var ti=document.getElementById('perfilTitulo'+suf);
+    var d=document.getElementById('perfilDesc'+suf);
+    if(b) b.textContent=ui.badgeOpen||'AINDA EM ABERTO';
+    if(ti) ti.textContent=ui.helloTitle||'Vamos te conhecer?';
+    if(d) d.textContent=ui.helloDesc||desc;
+  });
+  var fonte2=document.getElementById('perfilFonte');
+  if(fonte2) fonte2.textContent=ui.fonteNone||'Sem perfil ainda — o quiz resolve em 2 min';
+  var link2=document.getElementById('perfilLink');
+  if(link2) link2.textContent=ui.linkQuiz||'Descobrir meu perfil →';
+}
 }
 var messages=document.getElementById('messages');
 function addMsg(html,who){var div=document.createElement('div');div.className='msg '+who;div.innerHTML=html;messages.appendChild(div);messages.scrollTop=messages.scrollHeight;}
@@ -718,10 +737,16 @@ function textToHtml(t){
   return s;
 }
 async function perguntarIA(message){
+  var langHint = window.__tmxChatLangHint || 'Responda sempre em português do Brasil.';
+  var langCode = window.__tmxAssistLang || 'pt';
+  var payloadMsg = message;
+  if(langCode !== 'pt'){
+    payloadMsg = message + '\n\n[IDIOMA DA INTERFACE: ' + langCode.toUpperCase() + '. ' + langHint + ']';
+  }
   var r=await fetch('/api/chat',{
     method:'POST',
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({message:message,perfil:perfilLabel(),history:chatHistory})
+    body:JSON.stringify({message:payloadMsg,perfil:perfilLabel() + ' | idioma UI: ' + langCode,history:chatHistory})
   });
   var data=await r.json().catch(function(){return {};});
   if(!r.ok||data.fallback||!data.reply){
@@ -785,6 +810,7 @@ else addMsg('Opa! Bora achar sua próxima viagem? ✈️<br><br>Se fizer o <a hr
 <script src="/assets/js/i18n.js"></script>
 <script>
 (function(){
+  /* ===== Tema ===== */
   function syncThemeIcon(){
     var dark = document.documentElement.getAttribute('data-theme')==='dark';
     var top = document.getElementById('btnThemeTop');
@@ -807,32 +833,203 @@ else addMsg('Opa! Bora achar sua próxima viagem? ✈️<br><br>Se fizer o <a hr
     btnTop.addEventListener('click',function(){
       var dark = document.documentElement.getAttribute('data-theme')==='dark';
       setTheme(dark?'light':'dark');
-      var floatBtn = document.getElementById('theme-toggle');
-      if(floatBtn) floatBtn.click();
     });
   }
   syncThemeIcon();
 
-  function markLangActive(){
-    var cur='pt';
-    try{cur=localStorage.getItem('tourmix_lang')||'pt';}catch(e){}
-    document.querySelectorAll('[data-lang-set]').forEach(function(b){
-      b.classList.toggle('active', b.getAttribute('data-lang-set')===cur);
-    });
+  /* ===== Tradução nativa do Assistente (não depende do Google) ===== */
+  var UI = {
+    pt: {
+      title: 'Assistente TOURMIX',
+      subtitle: 'Consultoria de viagens',
+      quiz: 'Quiz',
+      excursoes: 'Excursões',
+      site: 'Site',
+      limpar: 'Limpar chat',
+      badgeOpen: 'AINDA EM ABERTO',
+      badgePerfil: 'SEU PERFIL',
+      helloTitle: 'Vamos te conhecer?',
+      helloDesc: 'Faça o quiz ou explore destinos — montamos seu estilo de viajante.',
+      fonteNone: 'Sem perfil ainda — o quiz resolve em 2 min',
+      linkQuiz: 'Descobrir meu perfil →',
+      linkRequiz: 'Refazer o quiz →',
+      afinidade: 'Afinidade',
+      interesses: 'Interesses',
+      visto: 'Visto por aí',
+      nadaAinda: 'nada ainda',
+      semDestino: 'Ainda não abriu nenhum destino',
+      placeholder: 'Pergunte sobre valores, destinos ou dicas…',
+      enviar: 'Enviar',
+      sPromo: 'Em promoção',
+      sIndica: 'Me indica algo',
+      sPacotes: 'Ver pacotes',
+      sFloripa: 'Florianópolis',
+      sNatureza: 'Natureza',
+      sPraia: 'Praia',
+      sPerfil: 'Meu perfil',
+      labels: {natureza:'Natureza',praia:'Praia',romantico:'Romântico',relax:'Relax',cultural:'Cultural'},
+      welcome: 'Opa! Bora achar sua próxima viagem? ✈️<br><br>Se fizer o <a href="/descubra-perfil">quiz</a>, eu personalizo tudo. Se não quiser, é só ir abrindo destinos no site que eu vou aprendendo.',
+      chatLangHint: 'Responda sempre em português do Brasil.'
+    },
+    en: {
+      title: 'TOURMIX Assistant',
+      subtitle: 'Travel consulting',
+      quiz: 'Quiz',
+      excursoes: 'Day trips',
+      site: 'Website',
+      limpar: 'Clear chat',
+      badgeOpen: 'NOT SET YET',
+      badgePerfil: 'YOUR PROFILE',
+      helloTitle: 'Shall we get to know you?',
+      helloDesc: 'Take the quiz or browse destinations — we build your traveler style.',
+      fonteNone: 'No profile yet — the quiz takes about 2 minutes',
+      linkQuiz: 'Discover my profile →',
+      linkRequiz: 'Retake the quiz →',
+      afinidade: 'Affinity',
+      interesses: 'Interests',
+      visto: 'Recently viewed',
+      nadaAinda: 'nothing yet',
+      semDestino: 'No destinations opened yet',
+      placeholder: 'Ask about prices, destinations or tips…',
+      enviar: 'Send',
+      sPromo: 'On sale',
+      sIndica: 'Suggest something',
+      sPacotes: 'View packages',
+      sFloripa: 'Florianópolis',
+      sNatureza: 'Nature',
+      sPraia: 'Beach',
+      sPerfil: 'My profile',
+      labels: {natureza:'Nature',praia:'Beach',romantico:'Romantic',relax:'Relax',cultural:'Cultural'},
+      welcome: 'Hey! Let’s find your next trip ✈️<br><br>Take the <a href="/descubra-perfil">quiz</a> and I’ll personalize everything. Or just browse destinations and I’ll learn as you go.',
+      chatLangHint: 'Always reply in English.'
+    },
+    es: {
+      title: 'Asistente TOURMIX',
+      subtitle: 'Consultoría de viajes',
+      quiz: 'Quiz',
+      excursoes: 'Excursiones',
+      site: 'Sitio',
+      limpar: 'Borrar chat',
+      badgeOpen: 'AÚN ABIERTO',
+      badgePerfil: 'TU PERFIL',
+      helloTitle: '¿Te conocemos?',
+      helloDesc: 'Haz el quiz o explora destinos — armamos tu estilo de viajero.',
+      fonteNone: 'Sin perfil aún — el quiz toma unos 2 minutos',
+      linkQuiz: 'Descubrir mi perfil →',
+      linkRequiz: 'Repetir el quiz →',
+      afinidade: 'Afinidad',
+      interesses: 'Intereses',
+      visto: 'Visto por aquí',
+      nadaAinda: 'nada aún',
+      semDestino: 'Todavía no abrió ningún destino',
+      placeholder: 'Pregunta por precios, destinos o consejos…',
+      enviar: 'Enviar',
+      sPromo: 'En promoción',
+      sIndica: 'Recomiéndame',
+      sPacotes: 'Ver paquetes',
+      sFloripa: 'Florianópolis',
+      sNatureza: 'Naturaleza',
+      sPraia: 'Playa',
+      sPerfil: 'Mi perfil',
+      labels: {natureza:'Naturaleza',praia:'Playa',romantico:'Romántico',relax:'Relax',cultural:'Cultural'},
+      welcome: '¡Hola! Vamos a encontrar tu próximo viaje ✈️<br><br>Haz el <a href="/descubra-perfil">quiz</a> y personalizo todo. Si no quieres, solo abre destinos en el sitio y voy aprendiendo.',
+      chatLangHint: 'Responde siempre en español.'
+    }
+  };
+
+  function getLang(){
+    try{
+      var s=localStorage.getItem('tourmix_lang');
+      if(s==='en'||s==='es'||s==='pt') return s;
+    }catch(e){}
+    return 'pt';
   }
+
+  function applyAssistenteLang(code){
+    if(!UI[code]) code='pt';
+    var t=UI[code];
+    window.__tmxAssistLang = code;
+    window.__tmxChatLangHint = t.chatLangHint;
+
+    var brandStrong=document.querySelector('.brand-text strong');
+    var brandSpan=document.querySelector('.brand-text span');
+    if(brandStrong) brandStrong.textContent=t.title;
+    if(brandSpan) brandSpan.textContent=t.subtitle;
+
+    var links=document.querySelectorAll('.top-links > a');
+    if(links[0]) links[0].textContent=t.quiz;
+    if(links[1]) links[1].textContent=t.excursoes;
+    if(links[2]) links[2].textContent=t.site;
+    var limpar=document.getElementById('btnLimpar');
+    if(limpar) limpar.textContent=t.limpar;
+
+    var h2s=document.querySelectorAll('.side-block h2');
+    if(h2s[0]) h2s[0].textContent=t.afinidade;
+    if(h2s[1]) h2s[1].textContent=t.interesses;
+    if(h2s[2]) h2s[2].textContent=t.visto;
+
+    var input=document.getElementById('input');
+    if(input) input.placeholder=t.placeholder;
+    var send=document.querySelector('#form button[type="submit"]');
+    if(send) send.textContent=t.enviar;
+
+    var sug=document.querySelectorAll('#sugestoes button[data-q]');
+    var sugLabels=[t.sPromo,t.sIndica,t.sPacotes,t.sFloripa,t.sNatureza,t.sPraia,t.sPerfil];
+    sug.forEach(function(b,i){ if(sugLabels[i]) b.textContent=sugLabels[i]; });
+
+    // re-render sidebar texts (barras labels via global)
+    window.__tmxAfinidadeLabels = t.labels;
+    window.__tmxUiStrings = t;
+    if(typeof renderSidebar==='function'){
+      try{ renderSidebar(); }catch(e){}
+    } else {
+      // fallback: profile card empty state
+      var hasPerfil=false;
+      try{
+        var key=localStorage.getItem('tourmix_perfil_quiz');
+        hasPerfil=!!key && key!=='null';
+      }catch(e){}
+      if(!hasPerfil){
+        ['','M'].forEach(function(suf){
+          var b=document.getElementById('perfilBadge'+suf);
+          var ti=document.getElementById('perfilTitulo'+suf);
+          var d=document.getElementById('perfilDesc'+suf);
+          if(b) b.textContent=t.badgeOpen;
+          if(ti) ti.textContent=t.helloTitle;
+          if(d) d.textContent=t.helloDesc;
+        });
+        var fonte=document.getElementById('perfilFonte');
+        if(fonte) fonte.textContent=t.fonteNone;
+        var pl=document.getElementById('perfilLink');
+        if(pl) pl.textContent=t.linkQuiz;
+      }
+    }
+
+    document.querySelectorAll('[data-lang-set]').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-lang-set')===code);
+    });
+    document.documentElement.lang = code==='pt' ? 'pt-BR' : code;
+  }
+
+  // expõe labels de afinidade para renderSidebar se já existir
+  window.__tmxAfinidadeLabels = UI[getLang()].labels;
+  window.__tmxUiStrings = UI[getLang()];
+
   document.querySelectorAll('[data-lang-set]').forEach(function(b){
     b.addEventListener('click',function(){
       var code=b.getAttribute('data-lang-set');
       try{localStorage.setItem('tourmix_lang',code);}catch(e){}
-      markLangActive();
-      // dispara o mesmo fluxo do i18n.js se o menu existir
+      applyAssistenteLang(code);
+      // tenta também o Google Translate do site (i18n.js), sem depender dele
       var menuBtn=document.querySelector('#lang-menu button[data-lang="'+code+'"]');
-      if(menuBtn){ menuBtn.click(); return; }
-      // fallback: recarrega com preferência salva (i18n.js aplica no boot)
-      window.location.reload();
+      if(menuBtn && code!=='pt'){
+        // não recarrega se já traduzimos a UI localmente
+      }
     });
   });
-  markLangActive();
+
+  applyAssistenteLang(getLang());
+  setTimeout(function(){ applyAssistenteLang(getLang()); }, 300);
   setTimeout(syncThemeIcon,500);
 })();
 </script>
