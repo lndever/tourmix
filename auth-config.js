@@ -11,7 +11,6 @@
 // NUNCA coloque a service_role key aqui (essa sim é secreta).
 
 window.TOURMIX_AUTH = {
-  supabaseUrl: 'https://hzxkugznxopvtazmuypo.supabase.co',
-  supabaseAnonKey: 'sb_publishable_F-bVAnC9WXSPbZADpyFm6A_mnHVN8Bc',
-  siteUrl: 'https://tourmix.vercel.app'
+    supabaseUrl: 'COLE_AQUI_A_PROJECT_URL',
+    supabaseAnonKey: 'COLE_AQUI_A_ANON_KEY'
 };
