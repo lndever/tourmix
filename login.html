@@ -1,361 +1,283 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Entrar | TOURMIX</title>
-    <link rel="icon" type="image/png" href="LOGO-05.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Montserrat', system-ui, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            background: #f0f9ff;
-        }
-        .panel-brand {
-            display: none;
-            width: 42%;
-            background: linear-gradient(160deg, #0e7490 0%, #0a2e38 100%);
-            color: #fff;
-            padding: 3rem;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
-            overflow: hidden;
-        }
-        .panel-brand::after {
-            content: '';
-            position: absolute;
-            width: 280px;
-            height: 280px;
-            border-radius: 50%;
-            background: rgba(234, 179, 8, 0.12);
-            bottom: -60px;
-            right: -40px;
-        }
-        .brand-top { position: relative; z-index: 1; }
-        .brand-logo {
-            font-size: 1.6rem;
-            font-weight: 800;
-            margin-bottom: 2.5rem;
-        }
-        .brand-logo .mix { color: #eab308; }
-        .brand-top h2 {
-            font-size: 1.85rem;
-            line-height: 1.25;
-            margin-bottom: 1rem;
-            max-width: 320px;
-        }
-        .brand-top p {
-            opacity: 0.88;
-            line-height: 1.65;
-            max-width: 300px;
-            font-size: 0.95rem;
-        }
-        .brand-bottom {
-            position: relative;
-            z-index: 1;
-            font-size: 0.82rem;
-            opacity: 0.7;
-        }
-        .panel-form {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 1.25rem;
-        }
-        .card {
-            width: 100%;
-            max-width: 400px;
-        }
-        .mobile-logo {
-            text-align: center;
-            margin-bottom: 1.5rem;
-            font-size: 1.5rem;
-            font-weight: 800;
-        }
-        .mobile-logo .t { color: #0e7490; }
-        .mobile-logo .mix { color: #eab308; }
-        h1 {
-            font-size: 1.45rem;
-            color: #0f172a;
-            margin-bottom: 0.35rem;
-        }
-        .sub {
-            color: #64748b;
-            font-size: 0.92rem;
-            margin-bottom: 1.5rem;
-        }
-        .tabs {
-            display: flex;
-            background: #e2e8f0;
-            border-radius: 50px;
-            padding: 4px;
-            margin-bottom: 1.5rem;
-        }
-        .tab {
-            flex: 1;
-            border: none;
-            background: transparent;
-            padding: 0.65rem;
-            border-radius: 50px;
-            font-family: inherit;
-            font-weight: 600;
-            font-size: 0.88rem;
-            color: #64748b;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .tab.active {
-            background: #fff;
-            color: #0e7490;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-        }
-        label {
-            display: block;
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: #0e7490;
-            margin-bottom: 0.35rem;
-        }
-        input {
-            width: 100%;
-            padding: 0.8rem 1rem;
-            border: 1.5px solid #e2e8f0;
-            border-radius: 12px;
-            font-family: inherit;
-            font-size: 0.95rem;
-            background: #fff;
-            margin-bottom: 1rem;
-            transition: border-color 0.2s;
-        }
-        input:focus {
-            outline: none;
-            border-color: #eab308;
-        }
-        .btn-submit {
-            width: 100%;
-            padding: 0.9rem;
-            border: none;
-            border-radius: 50px;
-            background: #eab308;
-            color: #0f172a;
-            font-family: inherit;
-            font-weight: 700;
-            font-size: 0.95rem;
-            cursor: pointer;
-            margin-top: 0.25rem;
-            transition: 0.2s;
-        }
-        .btn-submit:hover { background: #ca8a04; }
-        .btn-submit:disabled {
-            opacity: 0.65;
-            cursor: not-allowed;
-        }
-        .msg {
-            display: none;
-            padding: 0.75rem 0.9rem;
-            border-radius: 10px;
-            font-size: 0.85rem;
-            margin-bottom: 1rem;
-            line-height: 1.45;
-        }
-        .msg.erro {
-            display: block;
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #b91c1c;
-        }
-        .msg.ok {
-            display: block;
-            background: #ecfdf5;
-            border: 1px solid #a7f3d0;
-            color: #047857;
-        }
-        .msg.warn {
-            display: block;
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            color: #854d0e;
-        }
-        .voltar {
-            display: block;
-            text-align: center;
-            margin-top: 1.4rem;
-            font-size: 0.88rem;
-            color: #0e7490;
-            text-decoration: none;
-            font-weight: 500;
-        }
-        .voltar:hover { color: #eab308; }
-        .form-panel { display: none; }
-        .form-panel.active { display: block; }
-        .hint {
-            font-size: 0.75rem;
-            color: #94a3b8;
-            margin-top: -0.65rem;
-            margin-bottom: 1rem;
-        }
-        @media (min-width: 900px) {
-            .panel-brand { display: flex; }
-            .mobile-logo { display: none; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrar | TOURMIX</title>
+<link rel="icon" type="image/png" href="LOGO-05.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Montserrat',system-ui,sans-serif;
+  min-height:100vh;display:flex;
+  background:#0b1220;color:#f1f5f9;
+}
+
+/* ===== ESQUERDA: VÍDEO + LOGO ===== */
+.panel-brand{
+  display:none;width:44%;position:relative;overflow:hidden;
+  color:#fff;flex-direction:column;justify-content:space-between;padding:2.5rem 2.75rem;
+}
+.panel-brand video{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;
+}
+.panel-brand .video-overlay{
+  position:absolute;inset:0;z-index:1;
+  background:linear-gradient(160deg,rgba(14,116,144,.72) 0%,rgba(10,46,56,.82) 100%);
+}
+.brand-top,.brand-bottom{position:relative;z-index:2}
+.brand-logo-wrap{margin-bottom:2rem}
+.brand-logo-wrap img{
+  height:72px;width:auto;display:block;
+  filter:drop-shadow(0 4px 16px rgba(0,0,0,.35));
+}
+.brand-top h2{
+  font-size:1.85rem;line-height:1.25;margin-bottom:1rem;max-width:340px;font-weight:800;
+}
+.brand-top p{
+  opacity:.92;line-height:1.65;max-width:310px;font-size:.95rem;
+}
+.brand-bottom{font-size:.82rem;opacity:.8}
+
+/* ===== DIREITA: FORM NO MESMO TOM ===== */
+.panel-form{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  padding:2rem 1.25rem;background:#0b1220;
+}
+.card{width:100%;max-width:400px;background:transparent}
+.mobile-logo{text-align:center;margin-bottom:1.4rem}
+.mobile-logo img{height:56px;width:auto}
+
+h1{font-size:1.45rem;color:#f8fafc;margin-bottom:.35rem;font-weight:800}
+.sub{color:#94a3b8;font-size:.92rem;margin-bottom:1.25rem}
+
+.tabs{
+  display:flex;background:#111827;border:1px solid #1e293b;
+  border-radius:50px;padding:4px;margin-bottom:1.25rem;gap:2px;
+}
+.tab{
+  flex:1;border:none;background:transparent;padding:.58rem .3rem;border-radius:50px;
+  font-family:inherit;font-weight:600;font-size:.74rem;color:#94a3b8;cursor:pointer;
+  transition:.2s;white-space:nowrap;
+}
+.tab.active{background:#1e293b;color:#67e8f9;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+
+label{display:block;font-size:.8rem;font-weight:600;color:#67e8f9;margin-bottom:.35rem}
+input{
+  width:100%;padding:.85rem 1rem;border:1.5px solid #1e293b;border-radius:12px;
+  font-family:inherit;font-size:.95rem;background:#0b1220;color:#f1f5f9;margin-bottom:1rem;
+}
+input::placeholder{color:#64748b}
+input:focus{outline:none;border-color:#eab308;background:#0f172a}
+
+.btn-submit{
+  width:100%;padding:.95rem;border:none;border-radius:50px;background:#eab308;color:#0f172a;
+  font-family:inherit;font-weight:700;font-size:.95rem;cursor:pointer;margin-top:.1rem;
+}
+.btn-submit:hover{background:#ca8a04}
+.btn-submit:disabled{opacity:.65;cursor:not-allowed}
+
+.btn-link{
+  display:block;width:100%;border:none;background:none;color:#67e8f9;
+  font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;margin-top:.85rem;text-align:center;
+}
+.btn-link:hover{color:#eab308}
+
+.msg{display:none;padding:.75rem .9rem;border-radius:10px;font-size:.85rem;margin-bottom:1rem;line-height:1.45}
+.msg.erro{display:block;background:rgba(185,28,28,.15);border:1px solid rgba(248,113,113,.35);color:#fca5a5}
+.msg.ok{display:block;background:rgba(4,120,87,.15);border:1px solid rgba(52,211,153,.35);color:#6ee7b7}
+.msg.warn{display:block;background:rgba(161,98,7,.15);border:1px solid rgba(251,191,36,.35);color:#fcd34d}
+
+.voltar{display:block;text-align:center;margin-top:1.35rem;font-size:.88rem;color:#67e8f9;text-decoration:none;font-weight:500}
+.voltar:hover{color:#eab308}
+.form-panel{display:none}
+.form-panel.active{display:block}
+.hint{font-size:.75rem;color:#64748b;margin-top:-.55rem;margin-bottom:1rem;line-height:1.4}
+
+@media (min-width:900px){
+  .panel-brand{display:flex}
+  .mobile-logo{display:none}
+}
+</style>
 </head>
 <body>
-    <aside class="panel-brand">
-        <div class="brand-top">
-            <div class="brand-logo">Tour<span class="mix">MIX</span></div>
-            <h2>Sua conta com seguranca de verdade</h2>
-            <p>
-                Senha criptografada no servidor, sessao protegida e sem guardar
-                dados sensiveis no navegador de forma insegura.
-            </p>
-        </div>
-        <div class="brand-bottom">TOURMIX · Viagens e Experiencias</div>
-    </aside>
-
-    <div class="panel-form">
-        <div class="card">
-            <div class="mobile-logo"><span class="t">Tour</span><span class="mix">MIX</span></div>
-
-            <h1 id="titulo">Entrar</h1>
-            <p class="sub" id="subtitulo">Acesse sua conta TOURMIX</p>
-
-            <div class="tabs">
-                <button type="button" class="tab active" data-tab="login">Entrar</button>
-                <button type="button" class="tab" data-tab="cadastro">Criar conta</button>
-            </div>
-
-            <div id="msg" class="msg"></div>
-
-            <form id="formLogin" class="form-panel active" autocomplete="on">
-                <label for="loginEmail">E-mail</label>
-                <input type="email" id="loginEmail" required autocomplete="email" placeholder="seu@email.com">
-
-                <label for="loginSenha">Senha</label>
-                <input type="password" id="loginSenha" required minlength="6" autocomplete="current-password" placeholder="Minimo 6 caracteres">
-
-                <button type="submit" class="btn-submit" id="btnLogin">Entrar</button>
-            </form>
-
-            <form id="formCadastro" class="form-panel" autocomplete="on">
-                <label for="cadNome">Nome</label>
-                <input type="text" id="cadNome" required autocomplete="name" placeholder="Seu nome">
-
-                <label for="cadEmail">E-mail</label>
-                <input type="email" id="cadEmail" required autocomplete="email" placeholder="seu@email.com">
-
-                <label for="cadSenha">Senha</label>
-                <input type="password" id="cadSenha" required minlength="6" autocomplete="new-password" placeholder="Minimo 6 caracteres">
-                <p class="hint">Use pelo menos 6 caracteres. Nao compartilhe sua senha.</p>
-
-                <button type="submit" class="btn-submit" id="btnCadastro">Criar conta</button>
-            </form>
-
-            <a href="/" class="voltar">← Voltar ao site</a>
-        </div>
+  <aside class="panel-brand">
+    <video autoplay muted loop playsinline poster="https://images.pexels.com/photos/358319/pexels-photo-358319.jpeg?auto=compress&cs=tinysrgb&w=1200">
+      <source src="aviaoo.mp4" type="video/mp4">
+    </video>
+    <div class="video-overlay"></div>
+    <div class="brand-top">
+      <div class="brand-logo-wrap">
+        <img src="LOGO-05.png" alt="TOURMIX" onerror="this.onerror=null;this.src='logo-tourmix.png'">
+      </div>
+      <h2>Sua conta com segurança de verdade</h2>
+      <p>Senha criptografada no servidor, sessão protegida e sem guardar dados sensíveis no navegador de forma insegura.</p>
     </div>
+    <div class="brand-bottom">TOURMIX · Viagens e Experiências</div>
+  </aside>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="auth-config.js"></script>
-    <script src="auth.js"></script>
-    <script>
-        (function () {
-            var msg = document.getElementById('msg');
-            var tabs = document.querySelectorAll('.tab');
-            var formLogin = document.getElementById('formLogin');
-            var formCadastro = document.getElementById('formCadastro');
+  <div class="panel-form">
+    <div class="card">
+      <div class="mobile-logo">
+        <img src="LOGO-05.png" alt="TOURMIX" onerror="this.onerror=null;this.src='logo-tourmix.png'">
+      </div>
 
-            function showMsg(texto, tipo) {
-                msg.className = 'msg ' + tipo;
-                msg.textContent = texto;
-            }
-            function clearMsg() {
-                msg.className = 'msg';
-                msg.textContent = '';
-            }
+      <h1 id="titulo">Entrar</h1>
+      <p class="sub" id="subtitulo">Acesse sua conta TOURMIX</p>
 
-            TourmixAuth.getUser().then(function (user) {
-                if (user) window.location.href = '/minha-conta';
-            });
+      <div class="tabs">
+        <button type="button" class="tab active" data-tab="login">Entrar</button>
+        <button type="button" class="tab" data-tab="cadastro">Criar conta</button>
+        <button type="button" class="tab" data-tab="esqueci">Esqueci a senha</button>
+      </div>
 
-            if (!TourmixAuth.configOk()) {
-                showMsg('Configure o arquivo auth-config.js com a URL e a chave do Supabase para ativar o login real.', 'warn');
-            }
+      <div id="msg" class="msg"></div>
 
-            tabs.forEach(function (tab) {
-                tab.addEventListener('click', function () {
-                    tabs.forEach(function (t) { t.classList.remove('active'); });
-                    tab.classList.add('active');
-                    clearMsg();
-                    var qual = tab.getAttribute('data-tab');
-                    formLogin.classList.toggle('active', qual === 'login');
-                    formCadastro.classList.toggle('active', qual === 'cadastro');
-                    document.getElementById('titulo').textContent = qual === 'login' ? 'Entrar' : 'Criar conta';
-                    document.getElementById('subtitulo').textContent = qual === 'login'
-                        ? 'Acesse sua conta TOURMIX'
-                        : 'Cadastre-se para acompanhar suas viagens';
-                });
-            });
+      <form id="formLogin" class="form-panel active" autocomplete="on">
+        <label for="loginEmail">E-mail</label>
+        <input type="email" id="loginEmail" required autocomplete="email" placeholder="seu@email.com">
+        <label for="loginSenha">Senha</label>
+        <input type="password" id="loginSenha" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+        <button type="submit" class="btn-submit" id="btnLogin">Entrar</button>
+        <button type="button" class="btn-link" data-tab="esqueci">Esqueci minha senha</button>
+      </form>
 
-            formLogin.addEventListener('submit', async function (e) {
-                e.preventDefault();
-                clearMsg();
-                var btn = document.getElementById('btnLogin');
-                btn.disabled = true;
-                btn.textContent = 'Entrando...';
-                try {
-                    await TourmixAuth.signIn(
-                        document.getElementById('loginEmail').value,
-                        document.getElementById('loginSenha').value
-                    );
-                    window.location.href = '/minha-conta';
-                } catch (err) {
-                    var t = (err && err.message) ? err.message : 'Nao foi possivel entrar.';
-                    if (t.indexOf('Invalid login') !== -1) t = 'E-mail ou senha incorretos.';
-                    if (t.indexOf('Email not confirmed') !== -1) t = 'Confirme seu e-mail antes de entrar (veja a caixa de entrada).';
-                    showMsg(t, 'erro');
-                } finally {
-                    btn.disabled = false;
-                    btn.textContent = 'Entrar';
-                }
-            });
+      <form id="formCadastro" class="form-panel" autocomplete="on">
+        <label for="cadNome">Nome</label>
+        <input type="text" id="cadNome" required autocomplete="name" placeholder="Seu nome">
+        <label for="cadEmail">E-mail</label>
+        <input type="email" id="cadEmail" required autocomplete="email" placeholder="seu@email.com">
+        <label for="cadSenha">Senha</label>
+        <input type="password" id="cadSenha" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+        <p class="hint">Use pelo menos 6 caracteres. Não compartilhe sua senha.</p>
+        <button type="submit" class="btn-submit" id="btnCadastro">Criar conta</button>
+      </form>
 
-            formCadastro.addEventListener('submit', async function (e) {
-                e.preventDefault();
-                clearMsg();
-                var btn = document.getElementById('btnCadastro');
-                btn.disabled = true;
-                btn.textContent = 'Criando...';
-                try {
-                    var data = await TourmixAuth.signUp(
-                        document.getElementById('cadEmail').value,
-                        document.getElementById('cadSenha').value,
-                        document.getElementById('cadNome').value
-                    );
-                    if (data.session) {
-                        window.location.href = '/minha-conta';
-                    } else {
-                        showMsg('Conta criada! Se a confirmacao de e-mail estiver ativa no Supabase, verifique sua caixa de entrada e depois faca login.', 'ok');
-                        formCadastro.reset();
-                    }
-                } catch (err) {
-                    var t = (err && err.message) ? err.message : 'Nao foi possivel criar a conta.';
-                    if (t.indexOf('already registered') !== -1) t = 'Este e-mail ja esta cadastrado. Tente entrar.';
-                    showMsg(t, 'erro');
-                } finally {
-                    btn.disabled = false;
-                    btn.textContent = 'Criar conta';
-                }
-            });
-        })();
-    </script>
-    <script src="theme.js"></script>
+      <form id="formEsqueci" class="form-panel" autocomplete="on">
+        <label for="forgotEmail">E-mail cadastrado</label>
+        <input type="email" id="forgotEmail" required autocomplete="email" placeholder="seu@email.com">
+        <p class="hint">Enviaremos um link para redefinir a senha. Use o mesmo e-mail da conta TOURMIX.</p>
+        <button type="submit" class="btn-submit" id="btnEsqueci">Enviar link de recuperação</button>
+        <button type="button" class="btn-link" data-tab="login">Voltar para entrar</button>
+      </form>
+
+      <a href="/" class="voltar">← Voltar ao site</a>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/auth-config.js"></script>
+  <script src="/auth.js"></script>
+  <script>
+  (function(){
+    if(!window.TourmixAuth){
+      var m=document.getElementById('msg');
+      if(m){m.className='msg erro';m.textContent='auth.js não carregou. Confirme que auth.js está na raiz do site.';}
+      return;
+    }
+    var msg=document.getElementById('msg');
+    var tabs=document.querySelectorAll('.tab');
+    var formLogin=document.getElementById('formLogin');
+    var formCadastro=document.getElementById('formCadastro');
+    var formEsqueci=document.getElementById('formEsqueci');
+
+    function showMsg(texto,tipo){msg.className='msg '+tipo;msg.textContent=texto;}
+    function clearMsg(){msg.className='msg';msg.textContent='';}
+
+    function setTab(qual){
+      tabs.forEach(function(t){t.classList.toggle('active',t.getAttribute('data-tab')===qual);});
+      clearMsg();
+      formLogin.classList.toggle('active',qual==='login');
+      formCadastro.classList.toggle('active',qual==='cadastro');
+      formEsqueci.classList.toggle('active',qual==='esqueci');
+      var titles={
+        login:['Entrar','Acesse sua conta TOURMIX'],
+        cadastro:['Criar conta','Cadastre-se para acompanhar suas viagens'],
+        esqueci:['Esqueci a senha','Informe o e-mail da conta para receber o link']
+      };
+      document.getElementById('titulo').textContent=titles[qual][0];
+      document.getElementById('subtitulo').textContent=titles[qual][1];
+    }
+
+    TourmixAuth.getUser().then(function(user){
+      if(user) window.location.href='/minha-conta';
+    }).catch(function(){});
+
+    if(!TourmixAuth.configOk()){
+      showMsg('Configure o arquivo auth-config.js com a URL e a chave do Supabase.','warn');
+    }
+
+    tabs.forEach(function(tab){
+      tab.addEventListener('click',function(){setTab(tab.getAttribute('data-tab'));});
+    });
+    document.querySelectorAll('.btn-link[data-tab]').forEach(function(btn){
+      btn.addEventListener('click',function(){setTab(btn.getAttribute('data-tab'));});
+    });
+
+    formLogin.addEventListener('submit',async function(e){
+      e.preventDefault();clearMsg();
+      var btn=document.getElementById('btnLogin');
+      btn.disabled=true;btn.textContent='Entrando...';
+      try{
+        await TourmixAuth.signIn(document.getElementById('loginEmail').value,document.getElementById('loginSenha').value);
+        window.location.href='/minha-conta';
+      }catch(err){
+        var t=(err&&err.message)?err.message:'Não foi possível entrar.';
+        if(/invalid login|credentials|senha incorreta|não cadastrado/i.test(t)){
+          t='E-mail não cadastrado ou senha incorreta. Verifique os dados ou use “Esqueci a senha”.';
+        }
+        if(/email not confirmed/i.test(t)) t='Confirme seu e-mail antes de entrar (veja a caixa de entrada).';
+        showMsg(t,'erro');
+      }finally{btn.disabled=false;btn.textContent='Entrar';}
+    });
+
+    formCadastro.addEventListener('submit',async function(e){
+      e.preventDefault();clearMsg();
+      var btn=document.getElementById('btnCadastro');
+      btn.disabled=true;btn.textContent='Criando...';
+      try{
+        var data=await TourmixAuth.signUp(
+          document.getElementById('cadEmail').value,
+          document.getElementById('cadSenha').value,
+          document.getElementById('cadNome').value
+        );
+        if(data.session){window.location.href='/minha-conta';}
+        else{showMsg('Conta criada! Confirme seu e-mail e depois faça login.','ok');formCadastro.reset();}
+      }catch(err){
+        var t=(err&&err.message)?err.message:'Não foi possível criar a conta.';
+        if(/already registered|already been registered/i.test(t)) t='Este e-mail já está cadastrado. Tente entrar ou use “Esqueci a senha”.';
+        showMsg(t,'erro');
+      }finally{btn.disabled=false;btn.textContent='Criar conta';}
+    });
+
+    formEsqueci.addEventListener('submit',async function(e){
+      e.preventDefault();clearMsg();
+      var btn=document.getElementById('btnEsqueci');
+      var email=document.getElementById('forgotEmail').value.trim();
+      if(!email||email.indexOf('@')<1){showMsg('Informe um e-mail válido.','erro');return;}
+      btn.disabled=true;btn.textContent='Enviando...';
+      try{
+        if(typeof TourmixAuth.resetPassword!=='function'){
+          throw new Error('Atualize o auth.js na raiz (falta recuperar senha).');
+        }
+        await TourmixAuth.resetPassword(email);
+        showMsg('Se este e-mail estiver cadastrado, você receberá o link. Confira também o spam.','ok');
+      }catch(err){
+        var t=(err&&err.message)?err.message:'Não foi possível enviar o e-mail.';
+        if(/não está cadastrado|not found/i.test(t)) t='Este e-mail não está cadastrado na TOURMIX.';
+        showMsg(t,'erro');
+      }finally{btn.disabled=false;btn.textContent='Enviar link de recuperação';}
+    });
+
+    try{
+      var q=new URLSearchParams(location.search||'');
+      var tab=q.get('tab');
+      if(tab==='esqueci'||tab==='cadastro'||tab==='login') setTab(tab);
+    }catch(e){}
+  })();
+  </script>
 </body>
 </html>
