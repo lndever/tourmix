@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redefinir senha | TOURMIX</title>
+<link rel="icon" type="image/png" href="LOGO-05.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Montserrat,system-ui,sans-serif;background:#f0f9ff;color:#0f172a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.25rem}
+.card{width:min(420px,100%);background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:1.6rem 1.4rem;box-shadow:0 12px 40px rgba(15,23,42,.08)}
+h1{font-size:1.25rem;margin:0 0 .35rem}
+p{font-size:.85rem;color:#64748b;line-height:1.45;margin-bottom:1rem}
+label{display:block;font-size:.8rem;font-weight:600;color:#0e7490;margin-bottom:.35rem}
+input{width:100%;border:1.5px solid #e2e8f0;border-radius:12px;padding:.8rem 1rem;font-family:inherit;font-size:.95rem;margin-bottom:1rem}
+input:focus{outline:none;border-color:#eab308}
+button{width:100%;border:none;border-radius:50px;padding:.9rem;font-family:inherit;font-weight:700;background:#eab308;color:#0f172a;cursor:pointer}
+button:disabled{opacity:.65;cursor:not-allowed}
+.msg{display:none;font-size:.85rem;padding:.75rem .9rem;border-radius:10px;margin-bottom:1rem;line-height:1.4}
+.msg.show{display:block}
+.msg.erro{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+.msg.ok{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+.links{margin-top:1rem;text-align:center;font-size:.85rem}
+.links a{color:#0e7490;font-weight:600;text-decoration:none}
+.logo{font-weight:800;font-size:1.2rem;margin-bottom:1rem}
+.logo span{color:#eab308}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">Tour<span>MIX</span></div>
+  <h1>Redefinir senha</h1>
+  <p id="statusText">Validando seu link de recuperação…</p>
+  <div id="msg" class="msg"></div>
+  <form id="formNova" style="display:none">
+    <label for="s1">Nova senha</label>
+    <input id="s1" type="password" minlength="6" autocomplete="new-password" required placeholder="Mínimo 6 caracteres">
+    <label for="s2">Confirmar nova senha</label>
+    <input id="s2" type="password" minlength="6" autocomplete="new-password" required placeholder="Repita a senha">
+    <button type="submit" id="btnSalvar">Salvar nova senha</button>
+  </form>
+  <div class="links"><a href="/login">Voltar ao login</a></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth-config.js"></script>
+<script src="auth.js"></script>
+<script>
+(function(){
+  var msg=document.getElementById('msg');
+  var form=document.getElementById('formNova');
+  var statusText=document.getElementById('statusText');
+  function show(text,ok){msg.textContent=text;msg.className='msg show '+(ok?'ok':'erro');}
+  async function boot(){
+    if(!window.TourmixAuth){statusText.textContent='Erro ao carregar auth.js';show('auth.js precisa estar na raiz do site.',false);return;}
+    if(!TourmixAuth.configOk()){statusText.textContent='Auth não configurado.';show('Configure auth-config.js.',false);return;}
+    var sb=TourmixAuth.getClient();
+    try{if(sb&&sb.auth&&typeof sb.auth.getSessionFromUrl==='function'){await sb.auth.getSessionFromUrl({storeSession:true});}}catch(e){}
+    await new Promise(function(r){setTimeout(r,300);});
+    var user=await TourmixAuth.getUser();
+    if(!user){statusText.textContent='Link inválido ou expirado.';show('Solicite um novo link em Esqueci a senha.',false);return;}
+    statusText.textContent='Defina uma nova senha para '+(user.email||'sua conta')+'.';
+    form.style.display='block';
+  }
+  document.getElementById('formNova').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var s1=document.getElementById('s1').value,s2=document.getElementById('s2').value,btn=document.getElementById('btnSalvar');
+    if(s1.length<6){show('A senha deve ter no mínimo 6 caracteres.',false);return;}
+    if(s1!==s2){show('As senhas não coincidem.',false);return;}
+    btn.disabled=true;btn.textContent='Salvando…';
+    try{await TourmixAuth.updatePassword(s1);show('Senha atualizada! Redirecionando…',true);setTimeout(function(){location.href='/login';},1400);}
+    catch(err){show((err&&err.message)||'Não foi possível atualizar.',false);btn.disabled=false;btn.textContent='Salvar nova senha';}
+  });
+  boot();
+})();
+</script>
+</body>
+</html>
