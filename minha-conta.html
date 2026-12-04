@@ -836,10 +836,21 @@
           </div>
 
           <div class="panel" id="panel-email">
-            <label for="inputEmail">Novo e-mail</label>
-            <input id="inputEmail" type="email" placeholder="novo@email.com" autocomplete="email">
-            <p class="hint">Pode ser necessário confirmar o novo e-mail pela caixa de entrada (e spam).</p>
-            <button type="button" class="btn btn-primary" id="btnSalvarEmail">Alterar e-mail</button>
+            <div id="emailStep1">
+              <p class="hint" style="margin-top:0">Etapa 1 — confirme que este e-mail é seu. Enviaremos um link de verificação (como na criação da conta).</p>
+              <label for="inputEmailAtual">E-mail atual da conta</label>
+              <input id="inputEmailAtual" type="email" placeholder="seu@email.com" autocomplete="email">
+              <button type="button" class="btn btn-primary" id="btnVerificarEmailAtual">Enviar e-mail de verificação</button>
+            </div>
+            <div id="emailStep2" hidden>
+              <p class="hint" style="margin-top:0">Etapa 2 — e-mail atual verificado. Agora informe o novo endereço. Você receberá outro e-mail no endereço novo para confirmar a troca.</p>
+              <label for="inputEmail">Novo e-mail</label>
+              <input id="inputEmail" type="email" placeholder="novo@email.com" autocomplete="email">
+              <label for="inputEmail2">Confirmar novo e-mail</label>
+              <input id="inputEmail2" type="email" placeholder="repita o novo e-mail" autocomplete="email">
+              <button type="button" class="btn btn-primary" id="btnSalvarEmail">Confirmar troca de e-mail</button>
+              <button type="button" class="btn btn-ghost" id="btnEmailVoltarEtapa" style="margin-top:0.5rem">Voltar / reenviar verificação</button>
+            </div>
             <div class="msg" id="msgEmail"></div>
           </div>
 
@@ -1158,9 +1169,118 @@
       } finally { this.disabled = false; }
     });
 
+    var EMAIL_CHECK_KEY = 'tourmix_email_change_verified';
+    var EMAIL_CHECK_MS = 30 * 60 * 1000; // 30 min
+
+    function emailChangeUnlocked() {
+      try {
+        var raw = sessionStorage.getItem(EMAIL_CHECK_KEY);
+        if (!raw) return false;
+        var data = JSON.parse(raw);
+        if (!data || !data.at || !data.email) return false;
+        if (Date.now() - Number(data.at) > EMAIL_CHECK_MS) return false;
+        return data;
+      } catch (e) { return false; }
+    }
+    function lockEmailChange() {
+      try { sessionStorage.removeItem(EMAIL_CHECK_KEY); } catch (e) {}
+    }
+    function unlockEmailChange(email) {
+      try {
+        sessionStorage.setItem(EMAIL_CHECK_KEY, JSON.stringify({ email: String(email).toLowerCase().trim(), at: Date.now() }));
+      } catch (e) {}
+    }
+    function renderEmailSteps() {
+      var step1 = document.getElementById('emailStep1');
+      var step2 = document.getElementById('emailStep2');
+      var unlocked = emailChangeUnlocked();
+      if (!step1 || !step2) return;
+      if (unlocked) {
+        step1.hidden = true;
+        step2.hidden = false;
+      } else {
+        step1.hidden = false;
+        step2.hidden = true;
+      }
+    }
+
+    // Se voltou do link de verificação do e-mail atual
+    try {
+      var qs = new URLSearchParams(location.search || '');
+      if (qs.get('email_check') === '1') {
+        TourmixAuth.getUser().then(function (u) {
+          if (u && u.email) {
+            unlockEmailChange(u.email);
+            renderEmailSteps();
+            showMsg('msgEmail', 'E-mail atual verificado. Agora você pode informar o novo e-mail.', true);
+            // limpa query da URL sem recarregar
+            try {
+              var url = new URL(location.href);
+              url.searchParams.delete('email_check');
+              history.replaceState({}, '', url.pathname + (url.search || '') + (url.hash || ''));
+            } catch (e2) {}
+          }
+        }).catch(function () {});
+      }
+    } catch (e0) {}
+    renderEmailSteps();
+
+    // Prefill e-mail atual quando abrir a conta
+    TourmixAuth.getUser().then(function (u) {
+      var el = document.getElementById('inputEmailAtual');
+      if (el && u && u.email && !el.value) el.value = u.email;
+    }).catch(function () {});
+
+    document.getElementById('btnVerificarEmailAtual').addEventListener('click', async function () {
+      var digitado = (document.getElementById('inputEmailAtual').value || '').trim().toLowerCase();
+      if (!digitado || digitado.indexOf('@') < 1) return showMsg('msgEmail', 'Informe o e-mail atual da conta.', false);
+      this.disabled = true;
+      try {
+        var u = await TourmixAuth.getUser();
+        if (!u || !u.email) throw new Error('Sessão inválida. Faça login novamente.');
+        if (digitado !== String(u.email).toLowerCase().trim()) {
+          throw new Error('Este e-mail não é o e-mail atual da conta logada.');
+        }
+        var sb = TourmixAuth.getClient();
+        if (!sb) throw new Error('Auth não configurado.');
+        var redirectTo = (TourmixAuth.siteUrl ? TourmixAuth.siteUrl() : location.origin) + '/minha-conta?email_check=1';
+        var res = await sb.auth.signInWithOtp({
+          email: digitado,
+          options: {
+            shouldCreateUser: false,
+            emailRedirectTo: redirectTo
+          }
+        });
+        if (res.error) throw res.error;
+        showMsg('msgEmail', 'Enviamos um link de verificação para ' + digitado + '. Abra o e-mail (e o spam), clique no link e volte aqui para liberar a troca.', true);
+      } catch (err) {
+        var m = (err && err.message) ? err.message : 'Não foi possível enviar a verificação.';
+        if (/signups not allowed|shouldCreateUser/i.test(m)) {
+          m = 'Não foi possível enviar o link. Confira se o e-mail está correto e tente de novo.';
+        }
+        showMsg('msgEmail', m, false);
+      } finally { this.disabled = false; }
+    });
+
+    document.getElementById('btnEmailVoltarEtapa').addEventListener('click', function () {
+      lockEmailChange();
+      renderEmailSteps();
+      showMsg('msgEmail', 'Etapa de verificação reaberta. Envie novamente o e-mail de verificação se precisar.', true);
+    });
+
     document.getElementById('btnSalvarEmail').addEventListener('click', async function () {
+      var unlocked = emailChangeUnlocked();
+      if (!unlocked) {
+        renderEmailSteps();
+        return showMsg('msgEmail', 'Primeiro verifique o e-mail atual pelo link que enviamos.', false);
+      }
       var email = document.getElementById('inputEmail').value.trim().toLowerCase();
-      if (!email || email.indexOf('@') < 1) return showMsg('msgEmail', 'Informe um e-mail válido.', false);
+      var email2 = document.getElementById('inputEmail2').value.trim().toLowerCase();
+      if (!email || email.indexOf('@') < 1) return showMsg('msgEmail', 'Informe um e-mail novo válido.', false);
+      if (email !== email2) return showMsg('msgEmail', 'O novo e-mail e a confirmação não coincidem.', false);
+      if (unlocked.email && email === unlocked.email) {
+        return showMsg('msgEmail', 'O novo e-mail precisa ser diferente do atual.', false);
+      }
       this.disabled = true;
       try {
         var sb = TourmixAuth.getClient();
@@ -1168,7 +1288,10 @@
         var res = await sb.auth.updateUser({ email: email });
         if (res.error) throw res.error;
         document.getElementById('inputEmail').value = '';
-        showMsg('msgEmail', 'Solicitação enviada. Verifique sua caixa de entrada para confirmar.', true);
+        document.getElementById('inputEmail2').value = '';
+        lockEmailChange();
+        renderEmailSteps();
+        showMsg('msgEmail', 'Enviamos a confirmação para o novo e-mail. Abra a caixa de entrada (e o spam) e confirme para concluir a troca.', true);
         await refreshUser();
       } catch (err) {
         showMsg('msgEmail', err.message || 'Não foi possível alterar o e-mail.', false);
