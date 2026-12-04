@@ -29,7 +29,7 @@ body{
   background:linear-gradient(160deg,rgba(14,116,144,.72) 0%,rgba(10,46,56,.82) 100%);
 }
 .brand-top,.brand-bottom{position:relative;z-index:2}
-.brand-logo-wrap{margin-bottom:2rem}
+.brand-logo-wrap{margin-bottom:2rem;display:inline-block;text-decoration:none;cursor:pointer}
 .brand-logo-wrap img{
   height:72px;width:auto;display:block;
   filter:drop-shadow(0 4px 16px rgba(0,0,0,.35));
@@ -48,7 +48,7 @@ body{
   padding:2rem 1.25rem;background:#0b1220;
 }
 .card{width:100%;max-width:400px;background:transparent}
-.mobile-logo{text-align:center;margin-bottom:1.4rem}
+.mobile-logo{text-align:center;margin-bottom:1.4rem;display:block;text-decoration:none;cursor:pointer}
 .mobile-logo img{height:56px;width:auto}
 
 h1{font-size:1.45rem;color:#f8fafc;margin-bottom:.35rem;font-weight:800}
@@ -111,9 +111,9 @@ input:focus{outline:none;border-color:#eab308;background:#0f172a}
     </video>
     <div class="video-overlay"></div>
     <div class="brand-top">
-      <div class="brand-logo-wrap">
+      <a href="/" class="brand-logo-wrap" aria-label="Voltar ao site TOURMIX" title="Voltar ao site">
         <img src="LOGO-05.png" alt="TOURMIX" onerror="this.onerror=null;this.src='logo-tourmix.png'">
-      </div>
+      </a>
       <h2>Sua conta com segurança de verdade</h2>
       <p>Senha criptografada no servidor, sessão protegida e sem guardar dados sensíveis no navegador de forma insegura.</p>
     </div>
@@ -122,9 +122,9 @@ input:focus{outline:none;border-color:#eab308;background:#0f172a}
 
   <div class="panel-form">
     <div class="card">
-      <div class="mobile-logo">
+      <a href="/" class="mobile-logo" aria-label="Voltar ao site TOURMIX" title="Voltar ao site">
         <img src="LOGO-05.png" alt="TOURMIX" onerror="this.onerror=null;this.src='logo-tourmix.png'">
-      </div>
+      </a>
 
       <h1 id="titulo">Entrar</h1>
       <p class="sub" id="subtitulo">Acesse sua conta TOURMIX</p>
