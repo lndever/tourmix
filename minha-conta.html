@@ -737,6 +737,28 @@
       letter-spacing: -0.01em;
     }
 
+    
+    .badge-adm {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-left: 0.45rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #0f172a;
+      background: linear-gradient(135deg, #fbbf24, #eab308 55%, #f59e0b);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 4px 14px rgba(234, 179, 8, 0.28);
+      vertical-align: middle;
+    }
+    .badge-adm svg { width: 11px; height: 11px; flex-shrink: 0; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.35rem; }
+    .profile-hero h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.35rem; }
+
     /* DARK */
     [data-theme="dark"] {
       --bg: #0b1220;
@@ -780,9 +802,12 @@
       <div class="profile-hero-inner">
         <div class="avatar-xl" id="avatar">U</div>
         <div>
-          <h1>Olá, <span id="nomeWelcome">viajante</span></h1>
+          <h1>Olá, <span id="nomeWelcome">viajante</span><span id="admBadge" class="badge-adm" hidden title="Administrador TOURMIX"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.2L12 16.8 5.7 20.8 8 13.6 2 9.2h7.6L12 2z"/></svg> ADM</span></h1>
           <p class="sub" id="emailLine">—</p>
-          <span class="badge-soft">Conta Tourmix · área do cliente</span>
+          <div class="hero-badges">
+            <span class="badge-soft">Conta Tourmix · área do cliente</span>
+            <span id="admBadgeSoft" class="badge-adm" hidden>Selo administrador</span>
+          </div>
         </div>
       </div>
     </section>
@@ -1007,6 +1032,22 @@
       document.getElementById('infoNome').textContent = nome;
       document.getElementById('infoEmail').textContent = u.email || '—';
       document.getElementById('infoId').textContent = u.id || '—';
+      
+      // Selo ADM
+      (function showAdmBadge(email){
+        function list(){
+          var base = (window.TOURMIX_AUTH && Array.isArray(TOURMIX_AUTH.adminEmails)) ? TOURMIX_AUTH.adminEmails.slice() : [];
+          var extra = [];
+          try { extra = JSON.parse(localStorage.getItem('tourmix_admin_badge_emails') || '[]'); } catch(e) {}
+          return base.concat(extra).map(function(e){ return String(e||'').toLowerCase().trim(); }).filter(Boolean);
+        }
+        var ok = !!email && list().indexOf(String(email).toLowerCase().trim()) !== -1;
+        var b1 = document.getElementById('admBadge');
+        var b2 = document.getElementById('admBadgeSoft');
+        if (b1) b1.hidden = !ok;
+        if (b2) b2.hidden = !ok;
+      })(user && user.email);
+
       document.getElementById('avatar').textContent = ini;
       document.getElementById('pillAvatar').textContent = ini;
       try {

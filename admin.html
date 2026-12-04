@@ -302,9 +302,18 @@ tr:hover td{background:rgba(255,255,255,.025)}
             <div id="statusBox"></div>
           </div>
           <div class="card">
-            <h2><i>🛡</i> Admins autorizados</h2>
-            <ul id="adminList" class="muted" style="padding-left:1.1rem;line-height:1.8"></ul>
-            <p class="muted" style="margin-top:.75rem">Para incluir alguém, edite <span class="chip">ADMIN_EMAILS</span> no admin.html (com vírgula entre e-mails).</p>
+            <h2><i>🛡</i> Admins e selo ADM</h2>
+            <p class="muted" style="margin-bottom:.75rem;font-size:.85rem;line-height:1.5">
+              Quem estiver nesta lista entra no painel e recebe o <strong>selo ADM</strong> na Minha Conta.
+            </p>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem">
+              <input type="email" id="admEmailInput" placeholder="email@exemplo.com" style="flex:1;min-width:200px">
+              <button class="btn btn-primary" type="button" id="btnAddAdm">Adicionar selo</button>
+            </div>
+            <ul id="adminList" class="muted" style="padding-left:0;list-style:none;line-height:1.8"></ul>
+            <p class="muted" style="margin-top:.75rem;font-size:.78rem">
+              Base fixa vem do <span class="chip">auth-config.js</span>. Selo extra fica salvo neste navegador (<span class="chip">tourmix_admin_badge_emails</span>).
+            </p>
           </div>
         </div>
       </section>
@@ -314,8 +323,8 @@ tr:hover td{background:rgba(255,255,255,.025)}
   <div id="toast"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="auth-config.js"></script>
-  <script src="auth.js"></script>
+  <script src="/auth-config.js"></script>
+  <script src="/auth.js"></script>
   <script>
   (function () {
     var ADMIN_EMAILS = [
@@ -359,9 +368,53 @@ tr:hover td{background:rgba(255,255,255,.025)}
     var allRows = [];
     var sbClient = null;
 
+    var BADGE_KEY = 'tourmix_admin_badge_emails';
+
+    function getBaseAdmins(){
+      var fromCfg = (window.TOURMIX_AUTH && Array.isArray(TOURMIX_AUTH.adminEmails)) ? TOURMIX_AUTH.adminEmails : [];
+      return ADMIN_EMAILS.concat(fromCfg).map(function(e){return String(e||'').toLowerCase().trim();}).filter(Boolean);
+    }
+    function getExtraAdmins(){
+      try { return JSON.parse(localStorage.getItem(BADGE_KEY) || '[]').map(function(e){return String(e||'').toLowerCase().trim();}).filter(Boolean); }
+      catch(e){ return []; }
+    }
+    function setExtraAdmins(list){
+      var uniq = [];
+      list.forEach(function(e){
+        e = String(e||'').toLowerCase().trim();
+        if(e && uniq.indexOf(e)===-1) uniq.push(e);
+      });
+      localStorage.setItem(BADGE_KEY, JSON.stringify(uniq));
+      return uniq;
+    }
+    function allAdminEmails(){
+      var base = getBaseAdmins();
+      var extra = getExtraAdmins();
+      var out = base.slice();
+      extra.forEach(function(e){ if(out.indexOf(e)===-1) out.push(e); });
+      return out;
+    }
     function isAdmin(email){
       if(!email) return false;
-      return ADMIN_EMAILS.indexOf(String(email).toLowerCase().trim()) !== -1;
+      return allAdminEmails().indexOf(String(email).toLowerCase().trim()) !== -1;
+    }
+    function renderAdminList(){
+      var ul = document.getElementById('adminList');
+      if(!ul) return;
+      var base = getBaseAdmins();
+      var extra = getExtraAdmins();
+      var all = allAdminEmails();
+      if(!all.length){
+        ul.innerHTML = '<li class="muted">Nenhum admin cadastrado.</li>';
+        return;
+      }
+      ul.innerHTML = all.map(function(email){
+        var fixed = base.indexOf(email) !== -1;
+        var badge = fixed
+          ? '<span class="chip" style="margin-left:.4rem">fixo</span>'
+          : '<button type="button" class="btn btn-ghost btn-remove-adm" data-email="'+email+'" style="margin-left:.4rem;padding:.15rem .5rem;font-size:.72rem">Remover selo</button>';
+        return '<li style="display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;padding:.35rem 0;border-bottom:1px solid rgba(148,163,184,.15)"><span>'+email+'</span>'+badge+'</li>';
+      }).join('');
     }
     function toast(msg){
       var el=document.getElementById('toast');
@@ -388,7 +441,32 @@ tr:hover td{background:rgba(255,255,255,.025)}
       return sbClient;
     }
 
-    document.getElementById('tabs').addEventListener('click', function(e){
+    
+    document.getElementById('btnAddAdm').addEventListener('click', function(){
+      var input = document.getElementById('admEmailInput');
+      var email = (input.value || '').toLowerCase().trim();
+      if(!email || email.indexOf('@') < 1){ toast('Informe um e-mail válido.'); return; }
+      var base = getBaseAdmins();
+      if(base.indexOf(email) !== -1){ toast('Este e-mail já está na lista fixa.'); return; }
+      var extra = getExtraAdmins();
+      if(extra.indexOf(email) !== -1){ toast('Este e-mail já tem selo.'); return; }
+      extra.push(email);
+      setExtraAdmins(extra);
+      input.value = '';
+      renderAdminList();
+      toast('Selo ADM liberado para '+email);
+    });
+    document.getElementById('adminList').addEventListener('click', function(e){
+      var btn = e.target.closest('.btn-remove-adm');
+      if(!btn) return;
+      var email = btn.getAttribute('data-email');
+      var extra = getExtraAdmins().filter(function(x){ return x !== email; });
+      setExtraAdmins(extra);
+      renderAdminList();
+      toast('Selo removido de '+email);
+    });
+
+document.getElementById('tabs').addEventListener('click', function(e){
       var btn=e.target.closest('.tab'); if(!btn) return;
       document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
       document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
@@ -599,7 +677,7 @@ tr:hover td{background:rgba(255,255,255,.025)}
       document.getElementById('statusBox').innerHTML=rows.map(function(r){
         return '<div class="status-row"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>';
       }).join('');
-      document.getElementById('adminList').innerHTML=ADMIN_EMAILS.map(function(e){return '<li>'+e+'</li>';}).join('');
+      renderAdminList();
     }
 
     async function sair(){ if(window.TourmixAuth) await window.TourmixAuth.signOut(); location.reload(); }
