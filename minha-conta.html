@@ -620,6 +620,123 @@
       }
     }
 
+    
+    /* CHECKLIST PREPARE SUA VIAGEM */
+    .checklist-intro {
+      margin: 0 0 1rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .checklist-progress {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .checklist-progress strong { color: var(--cyan); font-weight: 800; }
+    .checklist-bar {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    [data-theme="dark"] .checklist-bar { background: #1e293b; }
+    .checklist-bar > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), #22d3ee);
+      transition: width 0.35s ease;
+    }
+    #checklistConta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 0.85rem;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+      user-select: none;
+    }
+    .check-item:hover {
+      border-color: #67e8f9;
+      background: #ecfeff;
+      transform: translateY(-1px);
+    }
+    [data-theme="dark"] .check-item {
+      background: #0f172a;
+      border-color: #1e293b;
+    }
+    [data-theme="dark"] .check-item:hover {
+      background: #164e63;
+      border-color: #22d3ee;
+    }
+    .check-item input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      width: 0;
+      height: 0;
+      margin: 0;
+    }
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid #94a3b8;
+      background: #fff;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      transition: all 0.2s ease;
+    }
+    [data-theme="dark"] .check-box {
+      background: #0b1220;
+      border-color: #475569;
+    }
+    .check-box svg {
+      width: 12px;
+      height: 12px;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: all 0.2s ease;
+    }
+    .check-item input:checked + .check-box {
+      background: linear-gradient(135deg, var(--cyan), #0891b2);
+      border-color: transparent;
+    }
+    .check-item input:checked + .check-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .check-item input:checked ~ .check-text {
+      color: var(--muted);
+      text-decoration: line-through;
+      text-decoration-color: rgba(100,116,139,0.45);
+    }
+    .check-text {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+
     /* DARK */
     [data-theme="dark"] {
       --bg: #0b1220;
@@ -744,13 +861,37 @@
             <h2>Prepare sua viagem</h2>
             <div class="icon">✓</div>
           </div>
-          <p style="margin:0 0 .75rem;font-size:.88rem;opacity:.85;line-height:1.5">Checklist do Guia do Passageiro. Marque o que já separou — fica salvo neste aparelho.</p>
-          <div id="checklistConta" style="display:flex;flex-direction:column;gap:.35rem;margin-bottom:.9rem">
-            <label style="display:flex;gap:.55rem;align-items:flex-start;font-size:.86rem;cursor:pointer"><input type="checkbox" data-c="0" style="margin-top:.2rem;accent-color:#0e7490"> Documentos válidos na bagagem de mão</label>
-            <label style="display:flex;gap:.55rem;align-items:flex-start;font-size:.86rem;cursor:pointer"><input type="checkbox" data-c="1" style="margin-top:.2rem;accent-color:#0e7490"> Voucher / reserva no celular</label>
-            <label style="display:flex;gap:.55rem;align-items:flex-start;font-size:.86rem;cursor:pointer"><input type="checkbox" data-c="2" style="margin-top:.2rem;accent-color:#0e7490"> Horário e ponto de embarque confirmados</label>
-            <label style="display:flex;gap:.55rem;align-items:flex-start;font-size:.86rem;cursor:pointer"><input type="checkbox" data-c="3" style="margin-top:.2rem;accent-color:#0e7490"> Remédios e itens essenciais na mão</label>
-            <label style="display:flex;gap:.55rem;align-items:flex-start;font-size:.86rem;cursor:pointer"><input type="checkbox" data-c="4" style="margin-top:.2rem;accent-color:#0e7490"> Contato Tourmix salvo no WhatsApp</label>
+          <p class="checklist-intro">Checklist do Guia do Passageiro. Marque o que já separou — fica salvo neste aparelho.</p>
+          <div class="checklist-progress">
+            <span><strong id="checkCount">0</strong> de 5</span>
+            <div class="checklist-bar"><i id="checkBar"></i></div>
+          </div>
+          <div id="checklistConta">
+            <label class="check-item">
+              <input type="checkbox" data-c="0">
+              <span class="check-box"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg></span>
+              <span class="check-text">Documentos válidos na bagagem de mão</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-c="1">
+              <span class="check-box"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg></span>
+              <span class="check-text">Voucher / reserva no celular</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-c="2">
+              <span class="check-box"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg></span>
+              <span class="check-text">Horário e ponto de embarque confirmados</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-c="3">
+              <span class="check-box"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg></span>
+              <span class="check-text">Remédios e itens essenciais na mão</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" data-c="4">
+              <span class="check-box"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5l2.5 2.5L10 3.5"/></svg></span>
+              <span class="check-text">Contato Tourmix salvo no WhatsApp</span>
+            </label>
           </div>
           <a class="btn btn-cyan" href="/guia-passageiro">Abrir Guia do Passageiro completo →</a>
         </section>
@@ -1056,14 +1197,23 @@
       var key = 'tourmix_checklist_guia';
       var saved = JSON.parse(localStorage.getItem(key) || '[]');
       var boxes = [].slice.call(document.querySelectorAll('#checklistConta input[type=checkbox]'));
+      function syncCheckProgress() {
+        var done = boxes.filter(function (b) { return b.checked; }).length;
+        var total = boxes.length || 5;
+        var el = document.getElementById('checkCount');
+        var bar = document.getElementById('checkBar');
+        if (el) el.textContent = String(done);
+        if (bar) bar.style.width = Math.round((done / total) * 100) + '%';
+      }
       boxes.forEach(function (cb, i) {
         cb.checked = !!saved[i];
         cb.addEventListener('change', function () {
           var map = boxes.map(function (b) { return !!b.checked; });
-          // keep length compatible with guia page (6 items) if needed
           localStorage.setItem(key, JSON.stringify(map));
+          syncCheckProgress();
         });
       });
+      syncCheckProgress();
     } catch (e) {}
   })();
   </script>
