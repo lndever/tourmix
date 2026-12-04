@@ -702,12 +702,15 @@
           </div>
 
           <div class="panel" id="panel-senha">
+            <label for="inputSenhaAtual">Senha atual</label>
+            <input id="inputSenhaAtual" type="password" placeholder="Digite sua senha atual" autocomplete="current-password">
             <label for="inputSenha">Nova senha</label>
             <input id="inputSenha" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
             <label for="inputSenha2">Confirmar nova senha</label>
-            <input id="inputSenha2" type="password" placeholder="Repita a senha" autocomplete="new-password">
-            <p class="hint">Use uma senha forte e exclusiva da sua conta Tourmix.</p>
+            <input id="inputSenha2" type="password" placeholder="Repita a nova senha" autocomplete="new-password">
+            <p class="hint">Para trocar a senha, informe a senha atual. Use uma senha forte e exclusiva da Tourmix.</p>
             <button type="button" class="btn btn-primary" id="btnSalvarSenha">Alterar senha</button>
+            <button type="button" class="btn btn-ghost" id="btnRecuperarSenha" style="margin-top:0.55rem">Esqueci minha senha — enviar link por e-mail</button>
             <div class="msg" id="msgSenha"></div>
           </div>
 
@@ -734,6 +737,22 @@
             <p id="perfilDesc">Faça o quiz e descubra destinos e experiências com a sua cara.</p>
             <a class="btn btn-cyan" id="perfilBtn" href="/descubra-perfil">Descobrir meu perfil</a>
           </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Prepare sua viagem</h2>
+            <div class="icon">✓</div>
+          </div>
+          <p style="margin:0 0 .75rem;font-size:.88rem;opacity:.85;line-height:1.5">Checklist do Guia do Passageiro. Marque o que já separou — fica salvo neste aparelho.</p>
+          <div id="checklistConta" style="display:flex;flex-direction:column;gap:.35rem;margin-bottom:.9rem">
+            <label style="display:flex;gap:.55rem;align-items:flex-start;font-size:.86rem;cursor:pointer"><input type="checkbox" data-c="0" style="margin-top:.2rem;accent-color:#0e7490"> Documentos válidos na bagagem de mão</label>
+            <label style="display:flex;gap:.55rem;align-items:flex-start;font-size:.86rem;cursor:pointer"><input type="checkbox" data-c="1" style="margin-top:.2rem;accent-color:#0e7490"> Voucher / reserva no celular</label>
+            <label style="display:flex;gap:.55rem;align-items:flex-start;font-size:.86rem;cursor:pointer"><input type="checkbox" data-c="2" style="margin-top:.2rem;accent-color:#0e7490"> Horário e ponto de embarque confirmados</label>
+            <label style="display:flex;gap:.55rem;align-items:flex-start;font-size:.86rem;cursor:pointer"><input type="checkbox" data-c="3" style="margin-top:.2rem;accent-color:#0e7490"> Remédios e itens essenciais na mão</label>
+            <label style="display:flex;gap:.55rem;align-items:flex-start;font-size:.86rem;cursor:pointer"><input type="checkbox" data-c="4" style="margin-top:.2rem;accent-color:#0e7490"> Contato Tourmix salvo no WhatsApp</label>
+          </div>
+          <a class="btn btn-cyan" href="/guia-passageiro">Abrir Guia do Passageiro completo →</a>
         </section>
 
         <section class="card">
@@ -816,10 +835,15 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="auth-config.js"></script>
-  <script src="auth.js"></script>
+  <script src="/auth-config.js"></script>
+  <script src="/auth.js"></script>
   <script>
   (async function () {
+    if (!window.TourmixAuth) {
+      console.error('TourmixAuth não carregou. Verifique auth.js');
+      window.location.href = '/login';
+      return;
+    }
     var user = await TourmixAuth.requireAuth('/login');
     if (!user) return;
 
@@ -970,21 +994,53 @@
     });
 
     document.getElementById('btnSalvarSenha').addEventListener('click', async function () {
+      var atual = (document.getElementById('inputSenhaAtual').value || '').trim();
       var s1 = document.getElementById('inputSenha').value;
       var s2 = document.getElementById('inputSenha2').value;
-      if (!s1 || s1.length < 6) return showMsg('msgSenha', 'A senha deve ter no mínimo 6 caracteres.', false);
-      if (s1 !== s2) return showMsg('msgSenha', 'As senhas não coincidem.', false);
+      if (!atual) return showMsg('msgSenha', 'Informe a senha atual para continuar.', false);
+      if (!s1 || s1.length < 6) return showMsg('msgSenha', 'A nova senha deve ter no mínimo 6 caracteres.', false);
+      if (s1 !== s2) return showMsg('msgSenha', 'A nova senha e a confirmação não coincidem.', false);
+      if (s1 === atual) return showMsg('msgSenha', 'A nova senha precisa ser diferente da atual.', false);
       this.disabled = true;
       try {
         var sb = TourmixAuth.getClient();
         if (!sb) throw new Error('Auth não configurado.');
+        var u = await TourmixAuth.getUser();
+        if (!u || !u.email) throw new Error('Sessão inválida. Faça login novamente.');
+        // Confirma a senha atual antes de trocar
+        var check = await sb.auth.signInWithPassword({ email: u.email, password: atual });
+        if (check.error) {
+          var m = check.error.message || '';
+          if (/invalid login|invalid credentials|invalid email or password/i.test(m)) {
+            throw new Error('Senha atual incorreta.');
+          }
+          throw check.error;
+        }
         var res = await sb.auth.updateUser({ password: s1 });
         if (res.error) throw res.error;
+        document.getElementById('inputSenhaAtual').value = '';
         document.getElementById('inputSenha').value = '';
         document.getElementById('inputSenha2').value = '';
         showMsg('msgSenha', 'Senha alterada com sucesso.', true);
       } catch (err) {
-        showMsg('msgSenha', err.message || 'Não foi possível alterar a senha.', false);
+        var msg = (err && err.message) ? err.message : 'Não foi possível alterar a senha.';
+        if (/invalid login|invalid credentials/i.test(msg)) msg = 'Senha atual incorreta.';
+        showMsg('msgSenha', msg, false);
+      } finally { this.disabled = false; }
+    });
+
+    document.getElementById('btnRecuperarSenha').addEventListener('click', async function () {
+      this.disabled = true;
+      try {
+        if (!window.TourmixAuth || typeof TourmixAuth.resetPassword !== 'function') {
+          throw new Error('Atualize o auth.js na raiz do site para usar a recuperação de senha.');
+        }
+        var u = await TourmixAuth.getUser();
+        if (!u || !u.email) throw new Error('Sessão inválida. Faça login novamente.');
+        await TourmixAuth.resetPassword(u.email);
+        showMsg('msgSenha', 'Enviamos um link de recuperação para ' + u.email + '. Confira a caixa de entrada e o spam.', true);
+      } catch (err) {
+        showMsg('msgSenha', (err && err.message) || 'Não foi possível enviar o e-mail de recuperação.', false);
       } finally { this.disabled = false; }
     });
 
@@ -994,6 +1050,21 @@
     }
     document.getElementById('btnSair').addEventListener('click', sair);
     document.getElementById('btnSair2').addEventListener('click', sair);
+
+    // Checklist do Guia do Passageiro (mesmo storage da página /guia-passageiro)
+    try {
+      var key = 'tourmix_checklist_guia';
+      var saved = JSON.parse(localStorage.getItem(key) || '[]');
+      var boxes = [].slice.call(document.querySelectorAll('#checklistConta input[type=checkbox]'));
+      boxes.forEach(function (cb, i) {
+        cb.checked = !!saved[i];
+        cb.addEventListener('change', function () {
+          var map = boxes.map(function (b) { return !!b.checked; });
+          // keep length compatible with guia page (6 items) if needed
+          localStorage.setItem(key, JSON.stringify(map));
+        });
+      });
+    } catch (e) {}
   })();
   </script>
   <script src="theme.js"></script>
