@@ -898,10 +898,6 @@
             <div class="icon">✓</div>
           </div>
           <p class="checklist-intro">Checklist do Guia do Passageiro. Marque o que já separou — fica salvo neste aparelho.</p>
-          <div class="checklist-progress">
-            <span><strong id="checkCount">0</strong> de 5</span>
-            <div class="checklist-bar"><i id="checkBar"></i></div>
-          </div>
           <div id="checklistConta">
             <label class="check-item">
               <input type="checkbox" data-c="0">
@@ -1361,14 +1357,7 @@
       var key = 'tourmix_checklist_guia';
       var saved = JSON.parse(localStorage.getItem(key) || '[]');
       var boxes = [].slice.call(document.querySelectorAll('#checklistConta input[type=checkbox]'));
-      function syncCheckProgress() {
-        var done = boxes.filter(function (b) { return b.checked; }).length;
-        var total = boxes.length || 5;
-        var el = document.getElementById('checkCount');
-        var bar = document.getElementById('checkBar');
-        if (el) el.textContent = String(done);
-        if (bar) bar.style.width = Math.round((done / total) * 100) + '%';
-      }
+      function syncCheckProgress() { /* contador removido */ }
       boxes.forEach(function (cb, i) {
         cb.checked = !!saved[i];
         cb.addEventListener('change', function () {
