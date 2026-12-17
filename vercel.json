@@ -3,12 +3,32 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/descubra-perfil",
+      "destination": "/descubra-perfil.html"
+    },
+    {
       "source": "/confirmar-email",
       "destination": "/confirmar-email.html"
     },
     {
+      "source": "/minha-conta",
+      "destination": "/minha-conta.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/login.html"
+    },
+    {
+      "source": "/redefinir-senha",
+      "destination": "/redefinir-senha.html"
+    },
+    {
       "source": "/passagens",
       "destination": "/passagens.html"
+    },
+    {
+      "source": "/guia-passageiro",
+      "destination": "/guia-passageiro.html"
     },
     {
       "source": "/foz-iguacu",

@@ -208,8 +208,19 @@ input:focus{outline:none;border-color:#eab308;background:#0f172a}
       document.getElementById('subtitulo').textContent=titles[qual][1];
     }
 
+    
+    function safeNext(){
+      try{
+        var q=new URLSearchParams(location.search||'');
+        var n=q.get('next')||'';
+        if(!n||n.charAt(0)!=='/'||n.indexOf('//')!==-1) return '/minha-conta';
+        if(n.indexOf('/login')===0) return '/minha-conta';
+        return n;
+      }catch(e){return '/minha-conta';}
+    }
+
     TourmixAuth.getUser().then(function(user){
-      if(user) window.location.href='/minha-conta';
+      if(user) window.location.href=safeNext();
     }).catch(function(){});
 
     if(!TourmixAuth.configOk()){
@@ -229,7 +240,7 @@ input:focus{outline:none;border-color:#eab308;background:#0f172a}
       btn.disabled=true;btn.textContent='Entrando...';
       try{
         await TourmixAuth.signIn(document.getElementById('loginEmail').value,document.getElementById('loginSenha').value);
-        window.location.href='/minha-conta';
+        window.location.href=safeNext();
       }catch(err){
         var t=(err&&err.message)?err.message:'Não foi possível entrar.';
         if(/invalid login|credentials|senha incorreta|não cadastrado/i.test(t)){
@@ -250,7 +261,7 @@ input:focus{outline:none;border-color:#eab308;background:#0f172a}
           document.getElementById('cadSenha').value,
           document.getElementById('cadNome').value
         );
-        if(data.session){window.location.href='/minha-conta';}
+        if(data.session){window.location.href=safeNext();}
         else{showMsg('Conta criada! Confirme seu e-mail e depois faça login.','ok');formCadastro.reset();}
       }catch(err){
         var t=(err&&err.message)?err.message:'Não foi possível criar a conta.';
